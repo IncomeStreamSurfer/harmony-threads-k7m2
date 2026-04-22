@@ -1,0 +1,59 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { serviceClient } from '../../lib/supabase';
+
+const adminSecret = import.meta.env.ADMIN_SECRET ?? process.env.ADMIN_SECRET ?? "harbor-admin-2026";
+const cookieSecret = Astro.cookies.get("admin_token")?.value;
+if (cookieSecret !== adminSecret) {
+  return Astro.redirect("/admin");
+}
+
+const sb = serviceClient();
+let products: any[] = [];
+if (sb) {
+  const { data } = await sb.from('products').select('id, slug, name, price_pence, inventory, vendor, product_type, published_at').order('created_at', { ascending: false });
+  products = data ?? [];
+}
+---
+
+<AdminLayout title="Products">
+  <div class="mb-6 flex items-center justify-between">
+    <p class="text-cream/50 text-sm font-body">{products.length} products</p>
+  </div>
+
+  <div class="bg-ink-soft border border-white/10 rounded-lg overflow-hidden">
+    <table class="w-full text-sm font-body">
+      <thead>
+        <tr class="border-b border-white/10">
+          <th class="text-left px-4 py-3 text-cream/50 text-xs uppercase tracking-widest">Product</th>
+          <th class="text-left px-4 py-3 text-cream/50 text-xs uppercase tracking-widest">Type</th>
+          <th class="text-left px-4 py-3 text-cream/50 text-xs uppercase tracking-widest">Price</th>
+          <th class="text-left px-4 py-3 text-cream/50 text-xs uppercase tracking-widest">Stock</th>
+          <th class="text-left px-4 py-3 text-cream/50 text-xs uppercase tracking-widest">Status</th>
+          <th class="px-4 py-3"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {products.map((p) => (
+          <tr class="border-b border-white/5 hover:bg-white/2 transition-colors">
+            <td class="px-4 py-3">
+              <p class="font-semibold text-cream">{p.name}</p>
+              <p class="text-cream/40 text-xs">{p.vendor} · {p.slug}</p>
+            </td>
+            <td class="px-4 py-3 text-cream/60">{p.product_type}</td>
+            <td class="px-4 py-3 text-cream">${((p.price_pence ?? 0) / 100).toFixed(2)}</td>
+            <td class="px-4 py-3 text-cream/60">{p.inventory}</td>
+            <td class="px-4 py-3">
+              <span class={`text-xs px-2 py-1 rounded ${p.published_at ? 'bg-green-900/40 text-green-400' : 'bg-white/5 text-cream/40'}`}>
+                {p.published_at ? 'Live' : 'Draft'}
+              </span>
+            </td>
+            <td class="px-4 py-3">
+              <a href={`/admin/products/${p.id}`} class="text-accent text-xs hover:text-cream transition-colors">Edit</a>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</AdminLayout>

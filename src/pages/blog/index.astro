@@ -1,0 +1,103 @@
+---
+import Base from '../../layouts/Base.astro';
+import { anonClient } from '../../lib/supabase';
+
+const sb = anonClient();
+let posts: any[] = [];
+if (sb) {
+  const { data } = await sb.from('content').select('slug, title, excerpt, cover_image_url, tags, published_at').not('published_at', 'is', null).order('published_at', { ascending: false }).limit(20);
+  posts = data ?? [];
+}
+
+const renderedAt = Date.now();
+const siteUrl = import.meta.env.PUBLIC_SITE_URL || 'https://harmony-threads-k7m2.vercel.app';
+---
+
+<Base
+  title="Music Articles & Guides | Harmony Threads"
+  description="Articles on rock music history, artist profiles, and culture from Harmony Threads. Deep dives for serious music fans."
+>
+  <div class="pt-28 pb-24">
+    <div class="max-w-7xl mx-auto px-6">
+      <nav class="text-sm font-body text-cream/40 mb-10">
+        <a href="/" class="hover:text-cream transition-colors">Home</a>
+        <span class="mx-2">/</span>
+        <span class="text-cream">Articles</span>
+      </nav>
+
+      <div class="max-w-3xl mb-12">
+        <p class="text-accent text-xs font-body uppercase tracking-[0.2em] mb-4">Editorial</p>
+        <h1 class="font-display text-5xl md:text-6xl font-bold text-cream leading-tight mb-4">Music stories worth reading</h1>
+        <p class="font-body text-cream/60 leading-relaxed">
+          Deep dives into rock history, artist profiles, and the culture that grew up around the music. Written by music journalists, not algorithms. Explore our <a href="/collections/digital" class="text-accent hover:text-cream transition-colors">digital books</a> for even more depth.
+        </p>
+      </div>
+
+      {posts.length === 0 ? (
+        <div class="bg-ink-soft border border-white/10 rounded-lg p-12 text-center max-w-2xl mx-auto">
+          <p class="font-display text-2xl text-cream mb-3">Fresh articles soon</p>
+          <p class="font-body text-cream/50 mb-8">We're working on something good. Sign up to hear first.</p>
+          <form id="blog-subscribe" class="flex gap-3 max-w-md mx-auto">
+            <input type="hidden" name="renderedAt" value={renderedAt} />
+            <input type="text" name="website" aria-hidden="true" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0" />
+            <input type="email" name="email" required placeholder="your@email.com" class="flex-1 bg-ink border border-white/15 text-cream placeholder-cream/30 font-body px-4 py-3 rounded-lg focus:outline-none focus:border-accent transition-colors text-sm" />
+            <button type="submit" class="bg-accent hover:bg-accent-dark text-white font-body font-semibold px-5 py-3 rounded-lg transition-all text-sm">
+              Notify me
+            </button>
+          </form>
+          <p id="subscribe-status" class="text-sm font-body mt-3 hidden"></p>
+        </div>
+      ) : (
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {posts.map((post) => (
+            <article class="group bg-ink-soft border border-white/10 rounded-lg overflow-hidden hover:border-white/25 transition-all duration-300 hover:-translate-y-1">
+              {post.cover_image_url && (
+                <a href={`/blog/${post.slug}`} class="block">
+                  <div class="aspect-[16/9] overflow-hidden">
+                    <img src={post.cover_image_url} alt={post.title} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+                  </div>
+                </a>
+              )}
+              <div class="p-5">
+                {post.tags?.slice(0,2).map((tag: string) => (
+                  <span class="text-accent text-xs font-body uppercase tracking-widest mr-3">{tag}</span>
+                ))}
+                <a href={`/blog/${post.slug}`}>
+                  <h2 class="font-display text-xl font-semibold text-cream mt-2 mb-2 group-hover:text-accent transition-colors leading-tight">{post.title}</h2>
+                </a>
+                {post.excerpt && <p class="text-cream/50 text-sm font-body leading-relaxed line-clamp-2 mb-4">{post.excerpt}</p>}
+                <div class="flex items-center justify-between pt-3 border-t border-white/10">
+                  <p class="text-cream/30 text-xs font-body">{new Date(post.published_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</p>
+                  <a href={`/blog/${post.slug}`} class="text-xs font-body text-accent hover:text-cream transition-colors">Read →</a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('blog-subscribe')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target as HTMLFormElement;
+      const btn = form.querySelector('button') as HTMLButtonElement;
+      const status = document.getElementById('subscribe-status') as HTMLElement;
+      const data: Record<string, string> = {};
+      new FormData(form).forEach((v, k) => data[k] = String(v));
+      btn.disabled = true; btn.textContent = '…';
+      try {
+        const res = await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        const json = await res.json();
+        if (json.ok) {
+          status.textContent = '✓ You\'re on the list!';
+          status.className = 'text-sm font-body mt-3 text-green-400';
+          status.classList.remove('hidden');
+          form.reset();
+        }
+      } catch {}
+      btn.textContent = 'Notify me'; btn.disabled = false;
+    });
+  </script>
+</Base>

@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import { anonClient } from '../lib/supabase';
+
+const sb = anonClient();
+let products: any[] = [];
+if (sb) {
+  const { data } = await sb.from('products').select('id, slug, name, description, price_pence, compare_at_pence, currency, image_url, tags, vendor, product_type').order('created_at', { ascending: true });
+  products = data ?? [];
+}
+
+const siteUrl = import.meta.env.PUBLIC_SITE_URL || 'https://harmony-threads-k7m2.vercel.app';
+
+const breadcrumb = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": siteUrl },
+    { "@type": "ListItem", "position": 2, "name": "Shop", "item": `${siteUrl}/shop` }
+  ]
+};
+
+const itemList = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "Harmony Threads Shop",
+  "url": `${siteUrl}/shop`,
+  "mainEntity": {
+    "@type": "ItemList",
+    "itemListElement": products.map((p, i) => ({
+      "@type": "ListItem",
+      "position": i + 1,
+      "url": `${siteUrl}/product/${p.slug}`,
+      "name": p.name
+    }))
+  }
+};
+---
+
+<Base
+  title="Shop All Products | Harmony Threads"
+  description="Browse all music-inspired apparel and digital content at Harmony Threads. Graphic tees, digital books, and premium fragrances for music lovers."
+  structuredData={[breadcrumb, itemList]}
+>
+  <div class="pt-28 pb-24">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="mb-12">
+        <nav class="text-sm font-body text-cream/40 mb-4">
+          <a href="/" class="hover:text-cream transition-colors">Home</a>
+          <span class="mx-2">/</span>
+          <span class="text-cream">Shop</span>
+        </nav>
+        <h1 class="font-display text-5xl md:text-6xl font-bold text-cream leading-tight mb-4">Everything we make</h1>
+        <p class="font-body text-cream/60 text-lg max-w-2xl">
+          Music-inspired apparel and digital content for fans who live the music.
+          Browse <a href="/collections/graphic-tees" class="text-accent hover:text-cream transition-colors">graphic tees</a>,
+          <a href="/collections/digital" class="text-accent hover:text-cream transition-colors">digital books</a>, and more.
+        </p>
+      </div>
+
+      <!-- Filter tags -->
+      <div class="flex flex-wrap gap-3 mb-10 pb-8 border-b border-white/10">
+        <span class="text-cream/40 text-xs font-body uppercase tracking-widest self-center mr-2">Browse by:</span>
+        <a href="/collections/graphic-tees" class="text-sm font-body border border-white/20 hover:border-accent hover:text-accent text-cream/70 px-4 py-1.5 rounded-full transition-all">Graphic Tees</a>
+        <a href="/collections/digital" class="text-sm font-body border border-white/20 hover:border-accent hover:text-accent text-cream/70 px-4 py-1.5 rounded-full transition-all">Digital Downloads</a>
+        <a href="/collections/vintage" class="text-sm font-body border border-white/20 hover:border-accent hover:text-accent text-cream/70 px-4 py-1.5 rounded-full transition-all">Vintage Style</a>
+        <a href="/tags/unisex" class="text-sm font-body border border-white/20 hover:border-accent hover:text-accent text-cream/70 px-4 py-1.5 rounded-full transition-all">Unisex</a>
+        <a href="/tags/music-history" class="text-sm font-body border border-white/20 hover:border-accent hover:text-accent text-cream/70 px-4 py-1.5 rounded-full transition-all">Music History</a>
+      </div>
+
+      {products.length === 0 ? (
+        <p class="text-cream/40 font-body">Products loading soon…</p>
+      ) : (
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {products.map((product) => (
+            <article class="group bg-ink-soft border border-white/10 rounded-lg overflow-hidden hover:border-white/25 transition-all duration-300 hover:-translate-y-1">
+              <a href={`/product/${product.slug}`} class="block">
+                <div class="aspect-[4/3] overflow-hidden">
+                  <img
+                    src={product.image_url ?? 'https://picsum.photos/seed/' + product.slug + '/800/600'}
+                    alt={product.name}
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    loading="lazy"
+                  />
+                </div>
+              </a>
+              <div class="p-5">
+                <p class="text-cream/30 text-xs font-body uppercase tracking-widest mb-2">{product.product_type}</p>
+                <a href={`/product/${product.slug}`}>
+                  <h2 class="font-display text-xl font-semibold text-cream mb-1 group-hover:text-accent transition-colors leading-tight">{product.name}</h2>
+                </a>
+                <p class="text-cream/40 text-xs font-body mb-3">by {product.vendor}</p>
+                <p class="text-cream/50 text-sm font-body leading-relaxed line-clamp-2 mb-4">{product.description}</p>
+                <div class="flex flex-wrap gap-1.5 mb-4">
+                  {(product.tags ?? []).slice(0, 3).map((tag: string) => (
+                    <a href={`/tags/${tag.toLowerCase().replace(/\s+/g, '-')}`} class="text-cream/40 text-xs font-body border border-white/10 px-2 py-0.5 rounded hover:border-accent hover:text-accent transition-colors">
+                      {tag}
+                    </a>
+                  ))}
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t border-white/10">
+                  <div class="flex items-center gap-2">
+                    <span class="text-cream font-body font-bold text-lg">${((product.price_pence ?? 0) / 100).toFixed(2)}</span>
+                    {product.compare_at_pence > 0 && (
+                      <span class="text-cream/30 text-sm font-body line-through">${((product.compare_at_pence) / 100).toFixed(2)}</span>
+                    )}
+                  </div>
+                  <a href={`/product/${product.slug}`} class="text-xs font-body font-semibold bg-accent hover:bg-accent-dark text-white px-4 py-2 rounded-lg transition-all duration-200">
+                    View →
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+</Base>

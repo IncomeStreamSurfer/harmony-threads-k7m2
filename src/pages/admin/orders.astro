@@ -1,0 +1,64 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { serviceClient } from '../../lib/supabase';
+
+const adminSecret = import.meta.env.ADMIN_SECRET ?? process.env.ADMIN_SECRET ?? "harbor-admin-2026";
+const cookieSecret = Astro.cookies.get("admin_token")?.value;
+if (cookieSecret !== adminSecret) {
+  return Astro.redirect("/admin");
+}
+
+const sb = serviceClient();
+let orders: any[] = [];
+if (sb) {
+  const { data } = await sb.from('orders').select('id, stripe_session_id, customer_email, customer_name, total_pence, currency, status, created_at').order('created_at', { ascending: false }).limit(50);
+  orders = data ?? [];
+}
+---
+
+<AdminLayout title="Orders">
+  <div class="mb-6">
+    <p class="text-cream/50 text-sm font-body">{orders.length} orders shown (latest 50)</p>
+  </div>
+
+  {orders.length === 0 ? (
+    <div class="bg-ink-soft border border-white/10 rounded-lg p-12 text-center">
+      <p class="font-display text-xl text-cream/40">No orders yet</p>
+      <p class="text-cream/30 text-sm font-body mt-2">Orders appear here once customers complete checkout.</p>
+    </div>
+  ) : (
+    <div class="bg-ink-soft border border-white/10 rounded-lg overflow-hidden">
+      <table class="w-full text-sm font-body">
+        <thead>
+          <tr class="border-b border-white/10">
+            <th class="text-left px-4 py-3 text-cream/50 text-xs uppercase tracking-widest">Order</th>
+            <th class="text-left px-4 py-3 text-cream/50 text-xs uppercase tracking-widest">Customer</th>
+            <th class="text-left px-4 py-3 text-cream/50 text-xs uppercase tracking-widest">Total</th>
+            <th class="text-left px-4 py-3 text-cream/50 text-xs uppercase tracking-widest">Status</th>
+            <th class="text-left px-4 py-3 text-cream/50 text-xs uppercase tracking-widest">Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {orders.map((o) => (
+            <tr class="border-b border-white/5 hover:bg-white/2 transition-colors">
+              <td class="px-4 py-3">
+                <p class="font-mono text-cream text-xs">{(o.stripe_session_id ?? o.id).slice(-12).toUpperCase()}</p>
+              </td>
+              <td class="px-4 py-3">
+                <p class="text-cream">{o.customer_name ?? '—'}</p>
+                <p class="text-cream/40 text-xs">{o.customer_email}</p>
+              </td>
+              <td class="px-4 py-3 text-cream font-semibold">${((o.total_pence ?? 0) / 100).toFixed(2)} {(o.currency ?? 'USD').toUpperCase()}</td>
+              <td class="px-4 py-3">
+                <span class={`text-xs px-2 py-1 rounded ${o.status === 'paid' ? 'bg-green-900/40 text-green-400' : 'bg-yellow-900/40 text-yellow-400'}`}>
+                  {o.status}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-cream/50 text-xs">{new Date(o.created_at).toLocaleDateString()}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</AdminLayout>

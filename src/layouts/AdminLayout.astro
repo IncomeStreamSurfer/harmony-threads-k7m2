@@ -1,0 +1,46 @@
+---
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+import '../styles/global.css';
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title} | Admin — Harmony Threads</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet" />
+  <meta name="robots" content="noindex, nofollow" />
+</head>
+<body class="bg-ink text-cream min-h-screen">
+  <div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside class="w-56 bg-ink-soft border-r border-white/10 flex-shrink-0 p-6">
+      <a href="/" class="font-display text-lg font-bold text-cream mb-8 block hover:text-accent transition-colors">Harmony Threads</a>
+      <nav class="space-y-1">
+        <a href="/admin" class="block px-3 py-2 text-sm font-body text-cream/70 hover:text-cream hover:bg-white/5 rounded-lg transition-colors">Dashboard</a>
+        <a href="/admin/products" class="block px-3 py-2 text-sm font-body text-cream/70 hover:text-cream hover:bg-white/5 rounded-lg transition-colors">Products</a>
+        <a href="/admin/orders" class="block px-3 py-2 text-sm font-body text-cream/70 hover:text-cream hover:bg-white/5 rounded-lg transition-colors">Orders</a>
+        <a href="/admin/messages" class="block px-3 py-2 text-sm font-body text-cream/70 hover:text-cream hover:bg-white/5 rounded-lg transition-colors">Messages</a>
+        <a href="/admin/pages" class="block px-3 py-2 text-sm font-body text-cream/70 hover:text-cream hover:bg-white/5 rounded-lg transition-colors">Pages</a>
+        <a href="/admin/categories" class="block px-3 py-2 text-sm font-body text-cream/70 hover:text-cream hover:bg-white/5 rounded-lg transition-colors">Categories</a>
+        <a href="/admin/testimonials" class="block px-3 py-2 text-sm font-body text-cream/70 hover:text-cream hover:bg-white/5 rounded-lg transition-colors">Testimonials</a>
+      </nav>
+      <div class="mt-8 pt-8 border-t border-white/10">
+        <a href="/" class="block px-3 py-2 text-xs font-body text-cream/40 hover:text-cream transition-colors">← View site</a>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 p-8 overflow-auto">
+      <h1 class="font-display text-3xl font-bold text-cream mb-8">{title}</h1>
+      <slot />
+    </main>
+  </div>
+</body>
+</html>

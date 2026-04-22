@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+
+<Base
+  title="Checkout Cancelled | Harmony Threads"
+  description="Your checkout was cancelled. Your cart is still saved."
+  noindex={true}
+>
+  <div class="pt-28 pb-24 min-h-screen flex items-center">
+    <div class="max-w-2xl mx-auto px-6 text-center">
+      <div class="w-20 h-20 bg-ink-soft border border-white/10 rounded-full flex items-center justify-center mx-auto mb-8">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#F5F0E8" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      </div>
+      <h1 class="font-display text-5xl font-bold text-cream mb-4">Checkout cancelled.</h1>
+      <p class="font-body text-cream/60 text-lg mb-10">
+        No worries — your cart is still saved. Take your time and come back whenever you're ready.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="/shop" class="bg-accent hover:bg-accent-dark text-white font-body font-semibold px-8 py-3.5 rounded-lg transition-all duration-200">
+          Back to Shop
+        </a>
+        <a href="/" class="border border-white/20 hover:border-white/40 text-cream/70 hover:text-cream font-body font-medium px-8 py-3.5 rounded-lg transition-all duration-200">
+          Go to Home
+        </a>
+      </div>
+    </div>
+  </div>
+</Base>

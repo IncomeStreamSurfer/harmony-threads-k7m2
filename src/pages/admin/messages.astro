@@ -1,0 +1,48 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { serviceClient } from '../../lib/supabase';
+
+const adminSecret = import.meta.env.ADMIN_SECRET ?? process.env.ADMIN_SECRET ?? "harbor-admin-2026";
+const cookieSecret = Astro.cookies.get("admin_token")?.value;
+if (cookieSecret !== adminSecret) {
+  return Astro.redirect("/admin");
+}
+
+const sb = serviceClient();
+let messages: any[] = [];
+if (sb) {
+  const { data } = await sb.from('contact_messages').select('*').order('created_at', { ascending: false }).limit(50);
+  messages = data ?? [];
+}
+---
+
+<AdminLayout title="Messages">
+  <div class="mb-6">
+    <p class="text-cream/50 text-sm font-body">{messages.length} messages (latest 50)</p>
+  </div>
+
+  {messages.length === 0 ? (
+    <div class="bg-ink-soft border border-white/10 rounded-lg p-12 text-center">
+      <p class="font-display text-xl text-cream/40">No messages yet</p>
+    </div>
+  ) : (
+    <div class="space-y-4">
+      {messages.map((m) => (
+        <div class={`bg-ink-soft border rounded-lg p-6 ${m.status === 'unread' ? 'border-accent/40' : 'border-white/10'}`}>
+          <div class="flex items-start justify-between mb-3">
+            <div>
+              <p class="font-semibold text-cream font-body">{m.name}</p>
+              <p class="text-cream/40 text-sm font-body">{m.email}</p>
+            </div>
+            <div class="flex items-center gap-3">
+              {m.status === 'unread' && <span class="text-xs bg-accent/20 text-accent px-2 py-1 rounded font-body">New</span>}
+              <p class="text-cream/30 text-xs font-body">{new Date(m.created_at).toLocaleDateString()}</p>
+            </div>
+          </div>
+          {m.subject && <p class="text-cream/60 text-sm font-body font-semibold mb-2">{m.subject}</p>}
+          <p class="text-cream/70 text-sm font-body leading-relaxed">{m.message}</p>
+        </div>
+      ))}
+    </div>
+  )}
+</AdminLayout>

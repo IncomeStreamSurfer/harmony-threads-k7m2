@@ -1,0 +1,107 @@
+---
+import Base from '../../layouts/Base.astro';
+import { anonClient } from '../../lib/supabase';
+
+export const prerender = false;
+
+const { slug } = Astro.params;
+const sb = anonClient();
+let products: any[] = [];
+const tagLabel = (slug ?? '').replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+
+if (sb && slug) {
+  // Search products by tag (case-insensitive contains)
+  const tag = (slug ?? '').replace(/-/g, ' ');
+  const { data } = await sb.from('products').select('id, slug, name, description, price_pence, compare_at_pence, image_url, tags, vendor, product_type').contains('tags', [tag]);
+  // Also try capitalized variants
+  if (!data || data.length === 0) {
+    const tagCap = tag.charAt(0).toUpperCase() + tag.slice(1);
+    const { data: data2 } = await sb.from('products').select('id, slug, name, description, price_pence, compare_at_pence, image_url, tags, vendor, product_type').contains('tags', [tagCap]);
+    products = data2 ?? [];
+  } else {
+    products = data;
+  }
+}
+
+const siteUrl = import.meta.env.PUBLIC_SITE_URL || 'https://harmony-threads-k7m2.vercel.app';
+
+const collectionSchema = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": `${tagLabel} Products | Harmony Threads`,
+  "url": `${siteUrl}/tags/${slug}`,
+  "mainEntity": {
+    "@type": "ItemList",
+    "itemListElement": products.map((p, i) => ({
+      "@type": "ListItem", "position": i + 1,
+      "url": `${siteUrl}/product/${p.slug}`, "name": p.name
+    }))
+  }
+};
+
+const breadcrumb = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": siteUrl },
+    { "@type": "ListItem", "position": 2, "name": "Shop", "item": `${siteUrl}/shop` },
+    { "@type": "ListItem", "position": 3, "name": tagLabel, "item": `${siteUrl}/tags/${slug}` }
+  ]
+};
+---
+
+<Base
+  title={`${tagLabel} Products | Harmony Threads`}
+  description={`Browse ${tagLabel} products at Harmony Threads — music-inspired apparel and digital content.`}
+  structuredData={[collectionSchema, breadcrumb]}
+>
+  <div class="pt-28 pb-24">
+    <div class="max-w-7xl mx-auto px-6">
+      <nav class="text-sm font-body text-cream/40 mb-10">
+        <a href="/" class="hover:text-cream transition-colors">Home</a>
+        <span class="mx-2">/</span>
+        <a href="/shop" class="hover:text-cream transition-colors">Shop</a>
+        <span class="mx-2">/</span>
+        <span class="text-cream">{tagLabel}</span>
+      </nav>
+
+      <div class="max-w-3xl mb-12">
+        <p class="text-accent text-xs font-body uppercase tracking-[0.2em] mb-4">Tag</p>
+        <h1 class="font-display text-5xl md:text-6xl font-bold text-cream leading-tight mb-4">{tagLabel}</h1>
+        <p class="font-body text-cream/60 leading-relaxed">
+          Products tagged with "{tagLabel}" at Harmony Threads. Browse our full <a href="/shop" class="text-accent hover:text-cream transition-colors">shop</a> or explore <a href="/collections/graphic-tees" class="text-accent hover:text-cream transition-colors">graphic tees</a> and <a href="/collections/digital" class="text-accent hover:text-cream transition-colors">digital downloads</a>.
+        </p>
+      </div>
+
+      {products.length === 0 ? (
+        <div class="text-center py-20">
+          <p class="font-display text-2xl text-cream/40 mb-4">No products found for this tag</p>
+          <a href="/shop" class="text-accent font-body hover:text-cream transition-colors">Browse all products →</a>
+        </div>
+      ) : (
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {products.map((product) => (
+            <article class="group bg-ink-soft border border-white/10 rounded-lg overflow-hidden hover:border-white/25 transition-all duration-300 hover:-translate-y-1">
+              <a href={`/product/${product.slug}`} class="block">
+                <div class="aspect-[4/3] overflow-hidden">
+                  <img src={product.image_url ?? `https://picsum.photos/seed/${product.slug}/800/600`} alt={product.name} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+                </div>
+              </a>
+              <div class="p-5">
+                <p class="text-cream/30 text-xs font-body uppercase tracking-widest mb-2">{product.product_type}</p>
+                <a href={`/product/${product.slug}`}>
+                  <h2 class="font-display text-xl font-semibold text-cream mb-1 group-hover:text-accent transition-colors leading-tight">{product.name}</h2>
+                </a>
+                <p class="text-cream/40 text-xs font-body mb-4">by {product.vendor}</p>
+                <div class="flex items-center justify-between pt-3 border-t border-white/10">
+                  <span class="text-cream font-body font-bold">${((product.price_pence ?? 0) / 100).toFixed(2)}</span>
+                  <a href={`/product/${product.slug}`} class="text-xs font-body font-semibold bg-accent hover:bg-accent-dark text-white px-4 py-2 rounded-lg transition-all">View →</a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+</Base>

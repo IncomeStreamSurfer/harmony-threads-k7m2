@@ -1,0 +1,131 @@
+---
+import Base from '../../layouts/Base.astro';
+import { anonClient } from '../../lib/supabase';
+import { safeHtml } from '../../lib/sanitize';
+
+export const prerender = false;
+
+const { slug } = Astro.params;
+const sb = anonClient();
+let category: any = null;
+let products: any[] = [];
+
+if (sb && slug) {
+  const { data: cat } = await sb.from('categories').select('*').eq('slug', slug).maybeSingle();
+  category = cat;
+
+  if (cat) {
+    const { data: pc } = await sb
+      .from('product_categories')
+      .select('product_id')
+      .eq('category_id', cat.id);
+    const ids = (pc ?? []).map((r: any) => r.product_id);
+    if (ids.length > 0) {
+      const { data: prods } = await sb.from('products').select('id, slug, name, description, price_pence, compare_at_pence, image_url, tags, vendor, product_type').in('id', ids);
+      products = prods ?? [];
+    }
+  }
+}
+
+if (!category) {
+  return new Response(null, { status: 404 });
+}
+
+const siteUrl = import.meta.env.PUBLIC_SITE_URL || 'https://harmony-threads-k7m2.vercel.app';
+
+const collectionSchema = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": category.name,
+  "url": `${siteUrl}/collections/${slug}`,
+  "description": category.description ?? "",
+  "mainEntity": {
+    "@type": "ItemList",
+    "itemListElement": products.map((p, i) => ({
+      "@type": "ListItem",
+      "position": i + 1,
+      "url": `${siteUrl}/product/${p.slug}`,
+      "name": p.name
+    }))
+  }
+};
+
+const breadcrumb = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": siteUrl },
+    { "@type": "ListItem", "position": 2, "name": "Shop", "item": `${siteUrl}/shop` },
+    { "@type": "ListItem", "position": 3, "name": category.name, "item": `${siteUrl}/collections/${slug}` }
+  ]
+};
+---
+
+<Base
+  title={category.meta_title || `${category.name} | Harmony Threads`}
+  description={category.meta_description || category.description || ''}
+  ogImage={category.image_url}
+  structuredData={[collectionSchema, breadcrumb]}
+>
+  <div class="pt-28 pb-24">
+    <div class="max-w-7xl mx-auto px-6">
+      <nav class="text-sm font-body text-cream/40 mb-10">
+        <a href="/" class="hover:text-cream transition-colors">Home</a>
+        <span class="mx-2">/</span>
+        <a href="/shop" class="hover:text-cream transition-colors">Shop</a>
+        <span class="mx-2">/</span>
+        <span class="text-cream">{category.name}</span>
+      </nav>
+
+      <div class="max-w-3xl mb-12">
+        <p class="text-accent text-xs font-body uppercase tracking-[0.2em] mb-4">Collection</p>
+        <h1 class="font-display text-5xl md:text-6xl font-bold text-cream leading-tight mb-6">{category.name}</h1>
+        {category.body_html ? (
+          <div class="font-body text-cream/60 leading-relaxed prose-p:mb-4 [&_p]:mb-4 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:text-cream/60" set:html={safeHtml(category.body_html)} />
+        ) : category.description ? (
+          <p class="font-body text-cream/60 leading-relaxed">{category.description}</p>
+        ) : null}
+      </div>
+
+      <div class="flex flex-wrap gap-3 mb-10 pb-8 border-b border-white/10">
+        <a href="/shop" class="text-sm font-body border border-white/20 hover:border-white/40 text-cream/60 hover:text-cream px-4 py-1.5 rounded-full transition-all">All Products</a>
+        <a href="/collections/graphic-tees" class={`text-sm font-body border px-4 py-1.5 rounded-full transition-all ${slug === 'graphic-tees' ? 'border-accent text-accent' : 'border-white/20 hover:border-accent hover:text-accent text-cream/60'}`}>Graphic Tees</a>
+        <a href="/collections/digital" class={`text-sm font-body border px-4 py-1.5 rounded-full transition-all ${slug === 'digital' ? 'border-accent text-accent' : 'border-white/20 hover:border-accent hover:text-accent text-cream/60'}`}>Digital Downloads</a>
+        <a href="/collections/vintage" class={`text-sm font-body border px-4 py-1.5 rounded-full transition-all ${slug === 'vintage' ? 'border-accent text-accent' : 'border-white/20 hover:border-accent hover:text-accent text-cream/60'}`}>Vintage Style</a>
+      </div>
+
+      {products.length === 0 ? (
+        <div class="text-center py-20">
+          <p class="font-display text-2xl text-cream/40 mb-4">Nothing here yet</p>
+          <a href="/shop" class="text-accent font-body hover:text-cream transition-colors">Browse all products →</a>
+        </div>
+      ) : (
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {products.map((product) => (
+            <article class="group bg-ink-soft border border-white/10 rounded-lg overflow-hidden hover:border-white/25 transition-all duration-300 hover:-translate-y-1">
+              <a href={`/product/${product.slug}`} class="block">
+                <div class="aspect-[4/3] overflow-hidden">
+                  <img src={product.image_url ?? `https://picsum.photos/seed/${product.slug}/800/600`} alt={product.name} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+                </div>
+              </a>
+              <div class="p-5">
+                <p class="text-cream/30 text-xs font-body uppercase tracking-widest mb-2">{product.product_type}</p>
+                <a href={`/product/${product.slug}`}>
+                  <h2 class="font-display text-xl font-semibold text-cream mb-1 group-hover:text-accent transition-colors leading-tight">{product.name}</h2>
+                </a>
+                <p class="text-cream/40 text-xs font-body mb-4">by {product.vendor}</p>
+                <div class="flex items-center justify-between pt-3 border-t border-white/10">
+                  <div class="flex items-center gap-2">
+                    <span class="text-cream font-body font-bold">${((product.price_pence ?? 0) / 100).toFixed(2)}</span>
+                    {product.compare_at_pence > 0 && <span class="text-cream/30 text-sm font-body line-through">${(product.compare_at_pence / 100).toFixed(2)}</span>}
+                  </div>
+                  <a href={`/product/${product.slug}`} class="text-xs font-body font-semibold bg-accent hover:bg-accent-dark text-white px-4 py-2 rounded-lg transition-all">View →</a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+</Base>

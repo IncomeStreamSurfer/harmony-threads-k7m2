@@ -1,0 +1,306 @@
+---
+import Base from '../layouts/Base.astro';
+
+const orgSchema = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Harmony Threads",
+  "url": import.meta.env.PUBLIC_SITE_URL || "https://harmony-threads.vercel.app",
+  "logo": `${import.meta.env.PUBLIC_SITE_URL || "https://harmony-threads.vercel.app"}/favicon.svg`,
+  "sameAs": []
+};
+
+const websiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Harmony Threads",
+  "url": import.meta.env.PUBLIC_SITE_URL || "https://harmony-threads.vercel.app",
+  "description": "Music-inspired apparel and digital content for fans who wear their passion"
+};
+
+// Featured products for homepage
+const featuredProducts = [
+  {
+    slug: "physical-product-the-band-t-shirt",
+    title: 'The Band Graphic Tee',
+    vendor: 'Harmony Threads',
+    price: '19.99',
+    compareAt: '24.99',
+    image: 'https://burst.shopifycdn.com/photos/forest-hiker.jpg?width=1000',
+    alt: 'The Band graphic t-shirt in green, gray, and red',
+    tags: ['Unisex', 'Vintage', 'Casual'],
+    type: 'Graphic Shirt',
+  },
+  {
+    slug: "digital-product-the-history-of-rock-music",
+    title: 'History of Rock Music',
+    vendor: 'Harmony Publishing',
+    price: '14.99',
+    compareAt: '',
+    image: 'https://burst.shopifycdn.com/photos/forest-hiker.jpg?width=1000',
+    alt: 'The History of Rock Music digital book cover',
+    tags: ['eBook', 'Music History'],
+    type: 'Digital Book',
+  },
+  {
+    slug: "example-perfume",
+    title: 'Example Perfume',
+    vendor: 'Acme',
+    price: '74.99',
+    compareAt: '',
+    image: 'https://burst.shopifycdn.com/photos/black-glass-perfume-bottle-and-spritzer.jpg?width=500',
+    alt: 'Black glass perfume bottle and spritzer',
+    tags: ['Premium'],
+    type: 'Perfume',
+  },
+];
+---
+
+<Base
+  title="Harmony Threads | Wear the Music You Love"
+  description="Music-inspired graphic tees, digital books, and more. Celebrate rock's greatest artists with apparel made for fans by fans."
+  structuredData={[orgSchema, websiteSchema]}
+>
+  <!-- HERO -->
+  <section class="relative min-h-screen flex items-center pt-24 pb-16 overflow-hidden">
+    <!-- Background texture -->
+    <div class="absolute inset-0 bg-ink">
+      <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle at 70% 50%, #E8432D22 0%, transparent 60%)"></div>
+      <div class="absolute top-0 right-0 w-1/2 h-full opacity-5" style="background-image: repeating-linear-gradient(45deg, #F5F0E8 0, #F5F0E8 1px, transparent 0, transparent 50%); background-size: 20px 20px;"></div>
+    </div>
+
+    <div class="relative max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+      <div>
+        <p class="text-accent text-xs font-body font-semibold uppercase tracking-[0.2em] mb-6">Music · Culture · Apparel</p>
+        <h1 class="font-display text-6xl md:text-7xl xl:text-8xl font-bold text-cream leading-[0.95] tracking-tight mb-8">
+          Wear the<br/>
+          <em class="text-accent not-italic">Music</em><br/>
+          You Love.
+        </h1>
+        <p class="font-body text-cream/60 text-lg leading-relaxed max-w-md mb-10">
+          Graphic tees celebrating rock's greatest artists, plus digital books for every music obsessive. Made for fans who live it, not just listen to it.
+        </p>
+        <div class="flex items-center gap-4 flex-wrap">
+          <a href="/shop" class="inline-flex items-center gap-2 bg-accent hover:bg-accent-dark text-white font-body font-semibold px-7 py-3.5 rounded-lg transition-all duration-200 hover:-translate-y-0.5 text-base">
+            Shop Now
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+          <a href="/collections/graphic-tees" class="inline-flex items-center gap-2 text-cream/70 hover:text-cream font-body font-medium border border-white/20 hover:border-white/40 px-7 py-3.5 rounded-lg transition-all duration-200 text-base">
+            Browse Tees
+          </a>
+        </div>
+        <div class="mt-12 flex items-center gap-8 border-t border-white/10 pt-8">
+          <div>
+            <p class="font-display text-3xl font-bold text-cream">3+</p>
+            <p class="text-cream/40 text-xs font-body mt-1">Products available</p>
+          </div>
+          <div class="w-px h-10 bg-white/10"></div>
+          <div>
+            <p class="font-display text-3xl font-bold text-cream">12</p>
+            <p class="text-cream/40 text-xs font-body mt-1">Size & color variants</p>
+          </div>
+          <div class="w-px h-10 bg-white/10"></div>
+          <div>
+            <p class="font-display text-3xl font-bold text-cream">$14.99</p>
+            <p class="text-cream/40 text-xs font-body mt-1">Starting from</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero visual -->
+      <div class="relative">
+        <div class="relative rounded-lg overflow-hidden aspect-[4/5] max-w-md mx-auto lg:mx-0 lg:ml-auto">
+          <img
+            src="https://burst.shopifycdn.com/photos/forest-hiker.jpg?width=1000"
+            alt="Harmony Threads graphic tee worn outdoors"
+            class="w-full h-full object-cover"
+            loading="eager"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-ink/60 to-transparent"></div>
+          <div class="absolute bottom-6 left-6 right-6">
+            <div class="bg-ink/80 backdrop-blur-sm rounded-lg p-4 border border-white/10">
+              <p class="text-cream/50 text-xs font-body uppercase tracking-widest mb-1">Featured</p>
+              <p class="text-cream font-display font-semibold text-lg leading-tight">The Band Graphic Tee</p>
+              <div class="flex items-center justify-between mt-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-cream font-body font-bold">$19.99</span>
+                  <span class="text-cream/40 text-sm font-body line-through">$24.99</span>
+                </div>
+                <a href="/product/physical-product-the-band-t-shirt" class="text-accent text-xs font-body font-semibold hover:text-cream transition-colors">
+                  View →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Floating accent tag -->
+        <div class="absolute -top-4 -right-4 bg-accent text-white text-xs font-body font-bold px-4 py-2 rounded-full rotate-3">
+          20% OFF
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED PRODUCTS -->
+  <section class="py-24 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex items-end justify-between mb-12">
+        <div>
+          <p class="text-accent text-xs font-body uppercase tracking-[0.2em] mb-3">The Collection</p>
+          <h2 class="font-display text-4xl md:text-5xl font-bold text-cream leading-tight">What we make</h2>
+        </div>
+        <a href="/shop" class="hidden md:inline-flex items-center gap-2 text-cream/60 hover:text-cream font-body text-sm transition-colors">
+          See everything
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {featuredProducts.map((product) => (
+          <article class="group bg-ink-soft border border-white/10 rounded-lg overflow-hidden hover:border-white/25 transition-all duration-300 hover:-translate-y-1">
+            <a href={`/product/${product.slug}`} class="block">
+              <div class="aspect-[4/3] overflow-hidden">
+                <img
+                  src={product.image}
+                  alt={product.alt}
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  loading="lazy"
+                />
+              </div>
+            </a>
+            <div class="p-5">
+              <p class="text-cream/30 text-xs font-body uppercase tracking-widest mb-2">{product.type}</p>
+              <a href={`/product/${product.slug}`}>
+                <h3 class="font-display text-xl font-semibold text-cream mb-1 group-hover:text-accent transition-colors leading-tight">{product.title}</h3>
+              </a>
+              <p class="text-cream/40 text-xs font-body mb-4">by {product.vendor}</p>
+              <div class="flex flex-wrap gap-1.5 mb-4">
+                {product.tags.slice(0, 3).map(tag => (
+                  <a href={`/tags/${tag.toLowerCase().replace(/\s+/g, '-')}`} class="text-cream/40 text-xs font-body border border-white/10 px-2 py-0.5 rounded hover:border-accent hover:text-accent transition-colors">
+                    {tag}
+                  </a>
+                ))}
+              </div>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="text-cream font-body font-bold text-lg">${product.price}</span>
+                  {product.compareAt && <span class="text-cream/30 text-sm font-body line-through">${product.compareAt}</span>}
+                </div>
+                <a href={`/product/${product.slug}`} class="text-xs font-body font-semibold text-accent hover:text-cream transition-colors">
+                  Shop →
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- VALUE PROPS -->
+  <section class="py-24 bg-ink-soft border-y border-white/10">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+        <div>
+          <p class="text-accent text-xs font-body uppercase tracking-[0.2em] mb-4">Why we started this</p>
+          <h2 class="font-display text-4xl md:text-5xl font-bold text-cream leading-tight mb-6">
+            Music deserves better merch.
+          </h2>
+          <p class="font-body text-cream/60 leading-relaxed mb-6">
+            Most band merch is an afterthought — thin cotton, stock prints, forgotten by the time the tour bus leaves town. We think the music you love deserves to live somewhere that lasts. That's why every piece at Harmony Threads is designed with the song in mind, not the margin.
+          </p>
+          <p class="font-body text-cream/60 leading-relaxed mb-8">
+            And for those who want to go deeper: our digital content library brings the stories behind the music — the history, the context, the moments that made rock what it is.
+          </p>
+          <a href="/about" class="inline-flex items-center gap-2 text-cream/70 hover:text-cream font-body font-medium border border-white/20 hover:border-white/40 px-6 py-3 rounded-lg transition-all duration-200 text-sm">
+            Our story
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="bg-ink border border-white/10 rounded-lg p-6">
+            <div class="w-10 h-10 bg-accent/10 rounded-lg flex items-center justify-center mb-4">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E8432D" stroke-width="2"><path d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg>
+            </div>
+            <h3 class="font-display text-lg font-semibold text-cream mb-2">Music-first design</h3>
+            <p class="text-cream/40 text-sm font-body leading-relaxed">Every graphic rooted in the artist's actual legacy.</p>
+          </div>
+          <div class="bg-ink border border-white/10 rounded-lg p-6 mt-8">
+            <div class="w-10 h-10 bg-accent/10 rounded-lg flex items-center justify-center mb-4">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E8432D" stroke-width="2"><path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><polyline points="16 21 12 17 8 21"/><polyline points="3 7 12 3 21 7"/></svg>
+            </div>
+            <h3 class="font-display text-lg font-semibold text-cream mb-2">Instant digital delivery</h3>
+            <p class="text-cream/40 text-sm font-body leading-relaxed">PDF, audio, Kindle — your format, your device.</p>
+          </div>
+          <div class="bg-ink border border-white/10 rounded-lg p-6">
+            <div class="w-10 h-10 bg-accent/10 rounded-lg flex items-center justify-center mb-4">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E8432D" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <h3 class="font-display text-lg font-semibold text-cream mb-2">Multiple sizes & colours</h3>
+            <p class="text-cream/40 text-sm font-body leading-relaxed">Small through XL in green, gray, and red.</p>
+          </div>
+          <div class="bg-ink border border-white/10 rounded-lg p-6 mt-8">
+            <div class="w-10 h-10 bg-accent/10 rounded-lg flex items-center justify-center mb-4">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E8432D" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <h3 class="font-display text-lg font-semibold text-cream mb-2">Flat-fee shipping</h3>
+            <p class="text-cream/40 text-sm font-body leading-relaxed">Straightforward pricing, no checkout surprises.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COLLECTIONS STRIP -->
+  <section class="py-24">
+    <div class="max-w-7xl mx-auto px-6">
+      <p class="text-accent text-xs font-body uppercase tracking-[0.2em] mb-4">Browse by</p>
+      <h2 class="font-display text-4xl font-bold text-cream mb-10">What speaks to you</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <a href="/collections/graphic-tees" class="group relative rounded-lg overflow-hidden aspect-[3/2] bg-ink-soft border border-white/10 hover:border-accent/50 transition-all duration-300">
+          <img src="https://burst.shopifycdn.com/photos/forest-hiker.jpg?width=800" alt="Graphic tees collection" class="w-full h-full object-cover opacity-50 group-hover:opacity-60 group-hover:scale-105 transition-all duration-500"/>
+          <div class="absolute inset-0 bg-gradient-to-t from-ink to-transparent"></div>
+          <div class="absolute bottom-6 left-6">
+            <p class="text-cream/50 text-xs font-body uppercase tracking-widest mb-1">Collection</p>
+            <p class="font-display text-2xl font-bold text-cream">Graphic Tees</p>
+          </div>
+        </a>
+        <a href="/collections/digital" class="group relative rounded-lg overflow-hidden aspect-[3/2] bg-ink-soft border border-white/10 hover:border-accent/50 transition-all duration-300">
+          <div class="absolute inset-0 bg-gradient-to-br from-accent/20 to-ink"></div>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#E8432D" stroke-width="1" opacity="0.4"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </div>
+          <div class="absolute inset-0 bg-gradient-to-t from-ink to-transparent"></div>
+          <div class="absolute bottom-6 left-6">
+            <p class="text-cream/50 text-xs font-body uppercase tracking-widest mb-1">Collection</p>
+            <p class="font-display text-2xl font-bold text-cream">Digital Downloads</p>
+          </div>
+        </a>
+        <a href="/collections/vintage" class="group relative rounded-lg overflow-hidden aspect-[3/2] bg-ink-soft border border-white/10 hover:border-accent/50 transition-all duration-300">
+          <img src="https://burst.shopifycdn.com/photos/forest-hiker.jpg?width=800" alt="Vintage style collection" class="w-full h-full object-cover opacity-30 group-hover:opacity-40 group-hover:scale-105 transition-all duration-500" style="filter: sepia(60%)"/>
+          <div class="absolute inset-0 bg-gradient-to-t from-ink to-transparent"></div>
+          <div class="absolute bottom-6 left-6">
+            <p class="text-cream/50 text-xs font-body uppercase tracking-widest mb-1">Collection</p>
+            <p class="font-display text-2xl font-bold text-cream">Vintage Style</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BANNER -->
+  <section class="py-20 bg-accent">
+    <div class="max-w-4xl mx-auto px-6 text-center">
+      <h2 class="font-display text-4xl md:text-5xl font-bold text-white leading-tight mb-4">
+        Find your sound. Wear it proud.
+      </h2>
+      <p class="font-body text-white/70 text-lg mb-8 max-w-2xl mx-auto">
+        From iconic band tees to deep-dive music books — everything a real fan needs.
+      </p>
+      <a href="/shop" class="inline-flex items-center gap-2 bg-white text-accent font-body font-bold px-8 py-4 rounded-lg hover:bg-cream transition-all duration-200 text-base hover:-translate-y-0.5">
+        Shop the collection
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </section>
+</Base>

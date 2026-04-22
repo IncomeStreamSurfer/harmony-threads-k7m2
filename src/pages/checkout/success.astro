@@ -1,0 +1,69 @@
+---
+import Base from '../../layouts/Base.astro';
+import { stripe } from '../../lib/stripe';
+
+export const prerender = false;
+
+const sessionId = Astro.url.searchParams.get('session_id');
+let session: any = null;
+
+if (sessionId) {
+  try {
+    session = await stripe().checkout.sessions.retrieve(sessionId, {
+      expand: ['line_items'],
+    });
+  } catch (err) {
+    console.error('[checkout success]', err);
+  }
+}
+---
+
+<Base
+  title="Order Confirmed | Harmony Threads"
+  description="Your order is confirmed. Thanks for shopping with Harmony Threads."
+  noindex={true}
+>
+  <div class="pt-28 pb-24 min-h-screen flex items-center">
+    <div class="max-w-2xl mx-auto px-6 text-center">
+      <div class="w-20 h-20 bg-green-900/40 rounded-full flex items-center justify-center mx-auto mb-8">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h1 class="font-display text-5xl font-bold text-cream mb-4">Order confirmed.</h1>
+      <p class="font-body text-cream/60 text-lg mb-8">
+        {session ? (
+          <>Thanks for your order! A confirmation has been sent to {session.customer_details?.email ?? 'your email'}.</>
+        ) : (
+          <>Your payment was received and your order is on its way.</>
+        )}
+      </p>
+
+      {session?.line_items?.data && (
+        <div class="bg-ink-soft border border-white/10 rounded-lg p-6 text-left mb-8">
+          <p class="text-cream/40 text-xs font-body uppercase tracking-widest mb-4">What you ordered</p>
+          {session.line_items.data.map((item: any) => (
+            <div class="flex justify-between items-start py-3 border-b border-white/10 last:border-0">
+              <div>
+                <p class="font-body font-semibold text-cream text-sm">{item.description}</p>
+                <p class="text-cream/40 text-xs font-body mt-1">Qty: {item.quantity}</p>
+              </div>
+              <p class="font-body font-bold text-cream text-sm">${((item.amount_total ?? 0) / 100).toFixed(2)}</p>
+            </div>
+          ))}
+          <div class="flex justify-between items-center pt-4">
+            <p class="font-body font-semibold text-cream">Total</p>
+            <p class="font-body font-bold text-cream text-lg">${((session.amount_total ?? 0) / 100).toFixed(2)} {(session.currency ?? 'USD').toUpperCase()}</p>
+          </div>
+        </div>
+      )}
+
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="/shop" class="bg-accent hover:bg-accent-dark text-white font-body font-semibold px-8 py-3.5 rounded-lg transition-all duration-200">
+          Continue Shopping
+        </a>
+        <a href="/" class="border border-white/20 hover:border-white/40 text-cream/70 hover:text-cream font-body font-medium px-8 py-3.5 rounded-lg transition-all duration-200">
+          Back to Home
+        </a>
+      </div>
+    </div>
+  </div>
+</Base>

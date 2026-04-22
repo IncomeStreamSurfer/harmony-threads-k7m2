@@ -1,0 +1,111 @@
+---
+import Base from '../layouts/Base.astro';
+
+const siteUrl = import.meta.env.PUBLIC_SITE_URL || 'https://harmony-threads-k7m2.vercel.app';
+
+const aboutSchema = {
+  "@context": "https://schema.org",
+  "@type": "AboutPage",
+  "name": "About Harmony Threads",
+  "url": `${siteUrl}/about`,
+  "description": "Harmony Threads is a music-inspired apparel and digital content brand built for fans who wear their passion."
+};
+
+const breadcrumb = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": siteUrl },
+    { "@type": "ListItem", "position": 2, "name": "About", "item": `${siteUrl}/about` }
+  ]
+};
+---
+
+<Base
+  title="About Harmony Threads | Music-Inspired Apparel & Digital Content"
+  description="Learn about Harmony Threads — a music apparel and digital content brand built by fans for fans. Our story, values, and the music that drives us."
+  structuredData={[aboutSchema, breadcrumb]}
+>
+  <div class="pt-28 pb-24">
+    <div class="max-w-7xl mx-auto px-6">
+      <nav class="text-sm font-body text-cream/40 mb-10">
+        <a href="/" class="hover:text-cream transition-colors">Home</a>
+        <span class="mx-2">/</span>
+        <span class="text-cream">About</span>
+      </nav>
+
+      <!-- Story section -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 mb-24">
+        <div>
+          <p class="text-accent text-xs font-body uppercase tracking-[0.2em] mb-4">Our story</p>
+          <h1 class="font-display text-5xl md:text-6xl font-bold text-cream leading-tight mb-8">
+            Built on a love<br/>of music.
+          </h1>
+          <p class="font-body text-cream/60 leading-relaxed mb-6">
+            Harmony Threads started with a simple observation: most music merch is bad. Thin cotton, forgettable prints, designed to move fast at a show and fall apart after six washes. The artists whose music moves millions of people deserve better representation than that.
+          </p>
+          <p class="font-body text-cream/60 leading-relaxed mb-6">
+            So we set out to build something different — a music apparel brand that treats the music as the design brief. Every graphic is rooted in real cultural history. Every print is made to last. And every piece is something you'd actually want to wear on a Tuesday, not just at a festival.
+          </p>
+          <p class="font-body text-cream/60 leading-relaxed mb-8">
+            We expanded to digital content because the story of rock music is too rich to fit on a t-shirt. Our digital library gives fans the deeper context — the history, the influences, the moments that made rock what it is. Authored by music journalists who grew up on the records they write about.
+          </p>
+          <div class="flex gap-6">
+            <a href="/shop" class="inline-flex items-center gap-2 bg-accent hover:bg-accent-dark text-white font-body font-semibold px-6 py-3 rounded-lg transition-all duration-200 text-sm">
+              Shop now
+            </a>
+            <a href="/contact" class="inline-flex items-center gap-2 text-cream/60 hover:text-cream font-body border border-white/20 hover:border-white/40 px-6 py-3 rounded-lg transition-all duration-200 text-sm">
+              Get in touch
+            </a>
+          </div>
+        </div>
+        <div class="relative">
+          <div class="rounded-lg overflow-hidden aspect-[4/5]">
+            <img
+              src="https://burst.shopifycdn.com/photos/forest-hiker.jpg?width=1000"
+              alt="Music fan wearing Harmony Threads apparel outdoors"
+              class="w-full h-full object-cover"
+              loading="lazy"
+            />
+          </div>
+          <div class="absolute -bottom-6 -left-6 bg-accent text-white p-6 rounded-lg max-w-[200px]">
+            <p class="font-display text-4xl font-bold">2026</p>
+            <p class="text-white/80 text-sm font-body mt-1">Founded in Brooklyn</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Values -->
+      <div class="py-16 border-t border-white/10">
+        <p class="text-accent text-xs font-body uppercase tracking-[0.2em] mb-4">What we believe</p>
+        <h2 class="font-display text-4xl font-bold text-cream mb-12">The music is the point</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div class="border-l-2 border-accent pl-6">
+            <h3 class="font-display text-xl font-semibold text-cream mb-3">Authenticity over trend</h3>
+            <p class="text-cream/60 font-body leading-relaxed text-sm">We don't design for what's popular right now. We design for records that will still matter in 20 years. The Band, not whoever had a viral week.</p>
+          </div>
+          <div class="border-l-2 border-accent pl-6">
+            <h3 class="font-display text-xl font-semibold text-cream mb-3">Quality that respects the art</h3>
+            <p class="text-cream/60 font-body leading-relaxed text-sm">150g cotton minimum. Print techniques that don't crack after three washes. Packaging that feels like a record sleeve, not a poly mailer.</p>
+          </div>
+          <div class="border-l-2 border-accent pl-6">
+            <h3 class="font-display text-xl font-semibold text-cream mb-3">Stories worth telling</h3>
+            <p class="text-cream/60 font-body leading-relaxed text-sm">Our digital content team are working music journalists. The History of Rock Music isn't AI slop — it's reported, referenced, and genuinely worth reading.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div class="mt-16 border-t border-white/10 pt-16 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div>
+          <h2 class="font-display text-3xl font-bold text-cream mb-2">Ready to wear the music?</h2>
+          <p class="text-cream/50 font-body">Browse our collection of graphic tees and digital books.</p>
+        </div>
+        <div class="flex gap-4">
+          <a href="/shop" class="bg-accent hover:bg-accent-dark text-white font-body font-semibold px-6 py-3 rounded-lg transition-all duration-200 text-sm">Shop now →</a>
+          <a href="/contact" class="border border-white/20 hover:border-white/40 text-cream/70 hover:text-cream font-body font-medium px-6 py-3 rounded-lg transition-all duration-200 text-sm">Contact us</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,48 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { serviceClient } from '../../lib/supabase';
+
+const adminSecret = import.meta.env.ADMIN_SECRET ?? process.env.ADMIN_SECRET ?? "harbor-admin-2026";
+const cookieSecret = Astro.cookies.get("admin_token")?.value;
+if (cookieSecret !== adminSecret) {
+  return Astro.redirect("/admin");
+}
+
+const sb = serviceClient();
+let pages: any[] = [];
+if (sb) {
+  const { data } = await sb.from('pages').select('id, slug, title, meta_title, published_at, updated_at').order('slug');
+  pages = data ?? [];
+}
+---
+
+<AdminLayout title="Pages">
+  <div class="bg-ink-soft border border-white/10 rounded-lg overflow-hidden">
+    <table class="w-full text-sm font-body">
+      <thead>
+        <tr class="border-b border-white/10">
+          <th class="text-left px-4 py-3 text-cream/50 text-xs uppercase tracking-widest">Page</th>
+          <th class="text-left px-4 py-3 text-cream/50 text-xs uppercase tracking-widest">Slug</th>
+          <th class="text-left px-4 py-3 text-cream/50 text-xs uppercase tracking-widest">Status</th>
+          <th class="px-4 py-3"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {pages.map((p) => (
+          <tr class="border-b border-white/5 hover:bg-white/2 transition-colors">
+            <td class="px-4 py-3 text-cream font-semibold">{p.title}</td>
+            <td class="px-4 py-3 text-cream/50 font-mono text-xs">{p.slug}</td>
+            <td class="px-4 py-3">
+              <span class={`text-xs px-2 py-1 rounded ${p.published_at ? 'bg-green-900/40 text-green-400' : 'bg-white/5 text-cream/40'}`}>
+                {p.published_at ? 'Published' : 'Draft'}
+              </span>
+            </td>
+            <td class="px-4 py-3">
+              <a href={`/admin/pages/${p.id}`} class="text-accent text-xs hover:text-cream transition-colors">Edit</a>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</AdminLayout>
